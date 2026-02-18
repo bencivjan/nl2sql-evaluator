@@ -1,0 +1,9 @@
+{
+  "users": ["id", "name", "email", "city", "active", "salary", "created_at"],
+  "customers": ["id", "name", "email", "phone", "city", "created_at"],
+  "categories": ["id", "name", "description"],
+  "products": ["id", "name", "price", "category_id", "description", "created_at"],
+  "orders": ["id", "user_id", "customer_id", "amount", "status", "order_date", "created_at"],
+  "order_items": ["id", "order_id", "product_id", "quantity", "price"],
+  "employees": ["id", "name", "department", "salary", "hire_date"]
+}

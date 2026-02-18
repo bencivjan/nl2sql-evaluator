@@ -1,0 +1,125 @@
+{
+  "description": "NL-to-SQL accuracy test cases covering basic queries, joins, aggregation, filtering, and edge cases",
+  "test_cases": [
+    {
+      "natural_language": "Show me all users",
+      "expected_sql": "SELECT * FROM users",
+      "category": "basic_select",
+      "difficulty": "easy"
+    },
+    {
+      "natural_language": "How many orders are there?",
+      "expected_sql": "SELECT COUNT(*) FROM orders",
+      "category": "aggregation",
+      "difficulty": "easy"
+    },
+    {
+      "natural_language": "List all products with a price greater than 50",
+      "expected_sql": "SELECT * FROM products WHERE price > 50",
+      "category": "filtering",
+      "difficulty": "easy"
+    },
+    {
+      "natural_language": "What are the names and emails of all active users?",
+      "expected_sql": "SELECT name, email FROM users WHERE active = true",
+      "category": "column_selection",
+      "difficulty": "easy"
+    },
+    {
+      "natural_language": "Show me the top 10 most expensive products",
+      "expected_sql": "SELECT * FROM products ORDER BY price DESC LIMIT 10",
+      "category": "sorting_limit",
+      "difficulty": "easy"
+    },
+    {
+      "natural_language": "How many users signed up last month?",
+      "expected_sql": "SELECT COUNT(*) FROM users WHERE created_at >= DATE_TRUNC('month', CURRENT_DATE - INTERVAL '1 month') AND created_at < DATE_TRUNC('month', CURRENT_DATE)",
+      "category": "date_filtering",
+      "difficulty": "medium"
+    },
+    {
+      "natural_language": "What is the average order amount per customer?",
+      "expected_sql": "SELECT customer_id, AVG(amount) FROM orders GROUP BY customer_id",
+      "category": "aggregation_groupby",
+      "difficulty": "medium"
+    },
+    {
+      "natural_language": "Show me all orders with customer names",
+      "expected_sql": "SELECT orders.*, customers.name FROM orders JOIN customers ON orders.customer_id = customers.id",
+      "category": "join_basic",
+      "difficulty": "medium"
+    },
+    {
+      "natural_language": "Which customers have placed more than 5 orders?",
+      "expected_sql": "SELECT customer_id, COUNT(*) as order_count FROM orders GROUP BY customer_id HAVING COUNT(*) > 5",
+      "category": "aggregation_having",
+      "difficulty": "medium"
+    },
+    {
+      "natural_language": "List products that have never been ordered",
+      "expected_sql": "SELECT products.* FROM products LEFT JOIN order_items ON products.id = order_items.product_id WHERE order_items.id IS NULL",
+      "category": "join_anti",
+      "difficulty": "hard"
+    },
+    {
+      "natural_language": "What is the total revenue by product category for this year?",
+      "expected_sql": "SELECT categories.name, SUM(order_items.quantity * order_items.price) as revenue FROM order_items JOIN products ON order_items.product_id = products.id JOIN categories ON products.category_id = categories.id JOIN orders ON order_items.order_id = orders.id WHERE orders.created_at >= DATE_TRUNC('year', CURRENT_DATE) GROUP BY categories.name",
+      "category": "multi_join_aggregation",
+      "difficulty": "hard"
+    },
+    {
+      "natural_language": "Find the second highest salary",
+      "expected_sql": "SELECT MAX(salary) FROM employees WHERE salary < (SELECT MAX(salary) FROM employees)",
+      "category": "subquery",
+      "difficulty": "hard"
+    },
+    {
+      "natural_language": "Show me a running total of orders by date",
+      "expected_sql": "SELECT order_date, amount, SUM(amount) OVER (ORDER BY order_date) as running_total FROM orders",
+      "category": "window_function",
+      "difficulty": "hard"
+    },
+    {
+      "natural_language": "Which users have not placed any orders?",
+      "expected_sql": "SELECT users.* FROM users LEFT JOIN orders ON users.id = orders.user_id WHERE orders.id IS NULL",
+      "category": "join_anti",
+      "difficulty": "medium"
+    },
+    {
+      "natural_language": "Show the 3 most recent orders for each customer",
+      "expected_sql": "SELECT * FROM (SELECT orders.*, ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC) as rn FROM orders) t WHERE rn <= 3",
+      "category": "window_function",
+      "difficulty": "hard"
+    },
+    {
+      "natural_language": "What percentage of users are active?",
+      "expected_sql": "SELECT ROUND(100.0 * COUNT(*) FILTER (WHERE active = true) / COUNT(*), 2) as active_percentage FROM users",
+      "category": "aggregation_percentage",
+      "difficulty": "medium"
+    },
+    {
+      "natural_language": "Find duplicate email addresses",
+      "expected_sql": "SELECT email, COUNT(*) FROM users GROUP BY email HAVING COUNT(*) > 1",
+      "category": "deduplication",
+      "difficulty": "medium"
+    },
+    {
+      "natural_language": "Show me orders from users in New York",
+      "expected_sql": "SELECT orders.* FROM orders JOIN users ON orders.user_id = users.id WHERE users.city = 'New York'",
+      "category": "join_filter",
+      "difficulty": "medium"
+    },
+    {
+      "natural_language": "What's the month-over-month growth in order count?",
+      "expected_sql": "WITH monthly AS (SELECT DATE_TRUNC('month', created_at) as month, COUNT(*) as order_count FROM orders GROUP BY DATE_TRUNC('month', created_at)) SELECT month, order_count, LAG(order_count) OVER (ORDER BY month) as prev_month, ROUND(100.0 * (order_count - LAG(order_count) OVER (ORDER BY month)) / LAG(order_count) OVER (ORDER BY month), 2) as growth_pct FROM monthly",
+      "category": "cte_window",
+      "difficulty": "hard"
+    },
+    {
+      "natural_language": "Count the number of products in each category",
+      "expected_sql": "SELECT category_id, COUNT(*) FROM products GROUP BY category_id",
+      "category": "aggregation_groupby",
+      "difficulty": "easy"
+    }
+  ]
+}
